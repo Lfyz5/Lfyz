@@ -22,6 +22,9 @@ canvas:active{cursor:grabbing}
 #cap b{display:block;text-shadow:0 0 20px rgba(255,90,130,.8),0 2px 14px #000;font:italic 500 clamp(26px,3.6vw,36px)/1.1 'Cormorant Garamond','Noto Serif',Georgia,serif;text-shadow:0 0 20px rgba(255,90,130,.8)}
 #cap span{font-size:13px;color:var(--soft)}
 #intro{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:var(--soft);font-size:14px;z-index:3;pointer-events:none;transition:opacity .8s}
+#musicBtn{position:fixed;right:16px;top:max(16px,env(safe-area-inset-top));z-index:4;border:1px solid rgba(255,170,190,.35);border-radius:999px;padding:10px 15px;background:rgba(35,5,15,.7);color:var(--ink);font:600 13px Manrope,sans-serif;cursor:pointer;backdrop-filter:blur(6px);transition:opacity .5s,transform .2s}
+#musicBtn:active{transform:scale(.96)}
+#musicBtn.on{opacity:.55}
 #stats.final{opacity:0;transition:opacity 1.2s}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -33,6 +36,7 @@ canvas:active{cursor:grabbing}
 <audio id="music" autoplay loop preload="auto">
   <source src="adriano-celentano-ja-tebia-liubliu-newzvonok_ru.mp3" type="audio/mpeg">
 </audio>
+<button id="musicBtn" type="button">Включить музыку</button>
 <div id="intro">Собираю признания…</div>
 <aside id="stats" aria-live="off">
   <div><b id="nW">0</b><span>words</span></div>
@@ -498,9 +502,13 @@ Promise.race([
   new Promise(r => setTimeout(r, 2500))
 ]).catch(() => {}).then(() => {
   const music = document.getElementById('music');
+  const musicBtn = document.getElementById('musicBtn');
   music.volume = 0.62;
-  music.play().catch(() => {});
-  addEventListener('pointerdown', () => music.play().catch(() => {}), {once:true});
+  const startMusic = () => music.play().then(() => { musicBtn.textContent = 'Музыка включена'; musicBtn.classList.add('on'); }).catch(() => {});
+  startMusic();
+  musicBtn.addEventListener('click', startMusic);
+  musicBtn.addEventListener('touchstart', startMusic, {passive:true});
+  addEventListener('pointerdown', startMusic, {once:true});
   build();
   document.getElementById('intro').style.opacity = 0;
   renderer.setAnimationLoop(loop);
